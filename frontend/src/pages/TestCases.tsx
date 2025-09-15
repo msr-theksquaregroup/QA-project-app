@@ -19,7 +19,7 @@ import {
 
 export default function TestCases() {
   const navigate = useNavigate();
-  const { lastRunId, selectedPaths, useNotebook, setLastRunId } = useAppStore();
+  const { lastRunId, selectedPaths, setLastRunId } = useAppStore();
   const [activeTab, setActiveTab] = useState<'generated' | 'custom'>('generated');
   const [customTests, setCustomTests] = useState('');
 
@@ -56,7 +56,8 @@ export default function TestCases() {
     try {
       const result = await startRun({
         paths: selectedPaths,
-        use_notebook: useNotebook,
+        agentMode: 'all',
+        // use_notebook: useNotebook, // Removed for now
         customTests: customTests.trim(),
       });
       

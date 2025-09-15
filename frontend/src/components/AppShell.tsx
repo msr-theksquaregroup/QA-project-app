@@ -12,7 +12,8 @@ import {
   Bell,
   Search,
   Menu,
-  X
+  X,
+  Globe
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -24,6 +25,7 @@ const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard, color: 'from-blue-500 to-indigo-600' },
   { name: 'Files', href: '/files', icon: Files, color: 'from-emerald-500 to-teal-600' },
   { name: 'Test Cases', href: '/test-cases', icon: TestTube, color: 'from-purple-500 to-violet-600' },
+  { name: 'URL Analysis', href: '/url-analysis', icon: Globe, color: 'from-orange-500 to-red-600' },
   { name: 'Runs', href: '/runs', icon: Play, color: 'from-pink-500 to-rose-600' },
 ];
 

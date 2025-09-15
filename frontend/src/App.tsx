@@ -8,6 +8,7 @@ import Files from '@/pages/Files'
 import TestCases from '@/pages/TestCases'
 import Runs from '@/pages/Runs'
 import RunDetail from '@/pages/RunDetail'
+import UrlAnalysis from '@/pages/UrlAnalysis'
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/files" element={<Files />} />
             <Route path="/test-cases" element={<TestCases />} />
+            <Route path="/url-analysis" element={<UrlAnalysis />} />
             <Route path="/runs" element={<Runs />} />
             <Route path="/runs/:runId" element={<RunDetail />} />
           </Routes>

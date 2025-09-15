@@ -133,11 +133,17 @@ A comprehensive test automation platform that uses 8 specialized AI agents to an
 
 #### Option 1: Manual Start (Recommended for Development)
 
-You need to run **3 services** simultaneously:
+You need to run **4 services** simultaneously in separate terminals:
 
 **Terminal 1 - Backend API Service:**
 ```bash
+# Navigate to project root
+cd /path/to/QA-project-app
+
+# Activate virtual environment
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Start backend API
 cd backend
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
@@ -145,21 +151,45 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 **Terminal 2 - Agent Service:**
 ```bash
+# Navigate to project root
+cd /path/to/QA-project-app
+
+# Activate virtual environment
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Start agent service
 python agent_service.py
 ```
 ✅ Agent Service will start on `http://localhost:8001`
 
-**Terminal 3 - Frontend:**
+**Terminal 3 - URL Analysis Service:**
 ```bash
+# Navigate to project root
+cd /path/to/QA-project-app
+
+# Activate virtual environment
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Start URL analysis service
+python url_analysis_service.py
+```
+✅ URL Analysis Service will start on `http://localhost:8002`
+
+**Terminal 4 - Frontend:**
+```bash
+# Navigate to project root
+cd /path/to/QA-project-app
+
+# Start frontend
 cd frontend
 npm run dev
 ```
 ✅ Frontend will start on `http://localhost:5173`
 
-#### Option 2: Quick Start Script (if available)
+#### Option 2: All Services Script
 ```bash
-python start_agents.py
+# Start all services at once (experimental)
+python start_all_services.py
 ```
 
 ### ✅ Verification
@@ -167,10 +197,13 @@ python start_agents.py
 Check all services are running:
 ```bash
 # Check Backend API
-curl http://localhost:8000/docs
+curl http://localhost:8000/health
 
 # Check Agent Service
-curl http://localhost:8001/docs
+curl http://localhost:8001/health
+
+# Check URL Analysis Service
+curl http://localhost:8002/health
 
 # Check Frontend
 curl -I http://localhost:5173
@@ -178,10 +211,19 @@ curl -I http://localhost:5173
 
 **Success indicators:**
 - Backend API: Swagger UI loads at http://localhost:8000/docs
-- Agent Service: Swagger UI loads at http://localhost:8001/docs  
+- Agent Service: Swagger UI loads at http://localhost:8001/docs
+- URL Analysis Service: Swagger UI loads at http://localhost:8002/docs
 - Frontend: React app loads at http://localhost:5173
 
+**All Services Overview:**
+- 🟢 **Backend API (8000)**: File uploads, QA analysis, test execution
+- 🟢 **Agent Service (8001)**: 8-agent AI workflow for test generation
+- 🟢 **URL Analysis (8002)**: Website analysis & manual test case generation
+- 🟢 **Frontend (5173)**: React web application with real-time updates
+
 ## 🎯 How to Use
+
+### 📁 File-Based Testing (Traditional QA Analysis)
 
 1. **Access the Application**
    - Open your browser: `http://localhost:5173`
@@ -204,6 +246,45 @@ curl -I http://localhost:5173
    - Or click "View Report" button
    - Download individual artifacts or all as ZIP
 
+### 🌐 URL Analysis & Manual Testing (NEW!)
+
+1. **Navigate to URL Analysis Page**
+   - Click "URL Analysis" in the navigation menu
+
+2. **Analyze Any Website**
+   - Enter any website URL (e.g., `https://example.com`)
+   - Choose analysis depth:
+     - **Basic**: Quick analysis with essential tests
+     - **Detailed**: Comprehensive testing coverage
+     - **Comprehensive**: Full accessibility, security, and performance tests
+
+3. **Generate Test Cases**
+   - Click "Analyze URL & Generate Tests"
+   - AI automatically creates manual test cases based on:
+     - Forms and input fields found
+     - Navigation links and buttons
+     - Page structure and content
+     - Mobile responsiveness requirements
+     - Performance and accessibility standards
+
+4. **Manage Test Cases**
+   - View generated test cases with detailed steps
+   - Edit test cases to customize for your needs
+   - Delete unnecessary test cases
+   - Add custom tags and priorities
+
+5. **Execute Tests**
+   - Run individual test cases or entire suites
+   - View execution results and reports
+   - Track pass/fail rates and defects
+   - Get AI-powered recommendations
+
+6. **Live Testing (Advanced)**
+   - Switch to "Live Testing" tab
+   - Watch real-time browser automation
+   - See live screenshots during execution
+   - Get instant feedback on test results
+
 ## 📊 Generated Artifacts
 
 - **📝 Gherkin Features** - BDD scenarios (.feature files)
@@ -218,6 +299,8 @@ curl -I http://localhost:5173
 ```
 QA-project-app/
 ├── agent_service.py           # AI Agent service (port 8001)
+├── url_analysis_service.py    # URL Analysis service (port 8002) ✨ NEW!
+├── start_all_services.py      # Start all services script
 ├── backend/                   # FastAPI backend (port 8000)
 │   ├── app/
 │   │   ├── main.py           # FastAPI application
@@ -233,21 +316,25 @@ QA-project-app/
 │   │   │   ├── Dashboard.tsx
 │   │   │   ├── Files.tsx
 │   │   │   ├── AgentExecution.tsx
+│   │   │   ├── UrlAnalysis.tsx  # ✨ NEW! URL analysis page
 │   │   │   └── ...
 │   │   ├── components/      # Reusable components
 │   │   │   ├── AppShell.tsx
 │   │   │   ├── AgentsProgress.tsx
 │   │   │   ├── FileUploader.tsx
+│   │   │   ├── TestCaseEditor.tsx    # ✨ NEW! Test case editor
+│   │   │   ├── LiveTestViewer.tsx    # ✨ NEW! Live test viewer
 │   │   │   └── ui/          # shadcn/ui components
 │   │   ├── lib/            # Utilities and API calls
-│   │   │   ├── api.ts      # API client
+│   │   │   ├── api.ts      # Main API client
+│   │   │   ├── urlAnalysisApi.ts  # ✨ NEW! URL analysis API
 │   │   │   ├── store.ts    # Zustand store
 │   │   │   └── utils.ts    # Utility functions
 │   │   └── types.ts        # TypeScript definitions
+│   ├── .env                # Environment variables
 │   ├── package.json
 │   ├── vite.config.ts      # Vite configuration
-│   ├── tailwind.config.js  # Tailwind CSS config
-│   └── .env               # Environment variables
+│   └── tailwind.config.js  # Tailwind CSS config
 ├── input_files/              # Sample test files
 ├── agent_output/             # Generated artifacts (runtime)
 │   ├── features/            # Gherkin feature files
@@ -276,6 +363,7 @@ GROQ_API_KEY=your_groq_api_key_here
 # API Endpoints
 VITE_API_BASE=http://localhost:8000
 VITE_AGENT_API_BASE=http://localhost:8001
+VITE_URL_ANALYSIS_API_BASE=http://localhost:8002
 ```
 
 **Note:** The frontend .env file is automatically created during installation.
@@ -292,6 +380,7 @@ VITE_AGENT_API_BASE=http://localhost:8001
    pkill -f uvicorn
    lsof -ti:8000 | xargs kill -9  # Backend API
    lsof -ti:8001 | xargs kill -9  # Agent Service
+   lsof -ti:8002 | xargs kill -9  # URL Analysis Service
    lsof -ti:5173 | xargs kill -9  # Frontend
    
    # On Windows:

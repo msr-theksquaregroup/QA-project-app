@@ -15,6 +15,10 @@ interface AppStore {
   // Last run ID state
   lastRunId?: string;
   setLastRunId: (runId: string | undefined) => void;
+  
+  // Notebook preference
+  useNotebook: number;
+  setUseNotebook: (notebook: number) => void;
 }
 
 export const useAppStore = create<AppStore>((set) => ({
@@ -48,4 +52,9 @@ export const useAppStore = create<AppStore>((set) => ({
   lastRunId: undefined,
   
   setLastRunId: (runId: string | undefined) => set({ lastRunId: runId }),
+  
+  // Notebook preference initial state and actions
+  useNotebook: 24,
+  
+  setUseNotebook: (notebook: number) => set({ useNotebook: notebook }),
 }));

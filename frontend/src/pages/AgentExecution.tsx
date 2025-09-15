@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { startAgentAnalysis, connectToAgentWebSocket, getAgentRunStatus } from '@/lib/api';
+import { startAgentAnalysis, connectToAgentWebSocket } from '@/lib/api';
 import { ArrowLeft, Play, CheckCircle, Clock, AlertCircle, Bot, FileCode, TestTube, Target, Zap, BarChart, FileCheck, RefreshCw, Download } from 'lucide-react';
 
 interface AgentExecutionProps {
@@ -57,7 +57,7 @@ const AgentExecution: React.FC<AgentExecutionProps> = ({ code, filename, onBack 
   const updateAgentStatus = (agentId: string, status: AgentStatus['status'], message?: string, result?: any) => {
     setAgents(prev => prev.map(agent => 
       agent.id === agentId 
-        ? { ...agent, status: status === 'success' ? 'completed' : status, message, result }
+        ? { ...agent, status: status === 'completed' ? 'completed' : status, message, result }
         : agent
     ));
   };
@@ -105,7 +105,7 @@ const AgentExecution: React.FC<AgentExecutionProps> = ({ code, filename, onBack 
               updateAgentStatus(data.agent_id, 'completed', `✅ ${data.agent_name} completed successfully!`);
             }
           } else if (data.type === 'agent_result') {
-            setResults(prev => ({ ...prev, [data.agent_id]: data.result }));
+            setResults((prev: any) => ({ ...prev, [data.agent_id]: data.result }));
             addMessage(`📊 ${data.agent_name} completed with results`);
           } else if (data.type === 'workflow_complete') {
             addMessage('🎉 All agents completed successfully!');
@@ -368,7 +368,7 @@ const AgentExecution: React.FC<AgentExecutionProps> = ({ code, filename, onBack 
               </h2>
               
               <div className="space-y-4">
-                {agents.map((agent, index) => {
+                {agents.map((agent) => {
                   const IconComponent = agent.icon;
                   return (
                     <div

@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FileUploader } from '@/components/FileUploader';
+import { EnhancedFileUploader } from '@/components/EnhancedFileUploader';
 import { FileTree } from '@/components/FileTree';
 import { CodePreview } from '@/components/CodePreview';
 import { FileTreeSkeleton, CodePreviewSkeleton } from '@/components/SkeletonLoaders';
 import { useAppStore } from '@/lib/store';
-import { uploadZip, uploadByUrl, listFiles, getFileContent, uploadFilesToAgent, analyzeUploadedFiles } from '@/lib/api';
+import { uploadZip, uploadByUrl, listFiles, getFileContent, uploadFilesToAgent } from '@/lib/api';
+import { analyzeUrl } from '@/lib/urlAnalysisApi';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import AgentExecution from './AgentExecution';
 import { toast } from 'sonner';
@@ -18,13 +21,13 @@ import {
   Upload,
   Archive,
   Download,
-  Play,
   Bot
 } from 'lucide-react';
 
 
 export default function Files() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { selectedPaths, togglePath, clearPaths } = useAppStore();
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [showAgentExecution, setShowAgentExecution] = useState(false);
@@ -97,6 +100,32 @@ export default function Files() {
       description: 'Fetching files from the provided URL...',
     });
     uploadUrlMutation.mutate(url);
+  };
+
+  const handleUrlAnalysis = async (url: string, options: { generateTests: boolean; analysisDepth: string }) => {
+    try {
+      toast.info('Analyzing URL...', {
+        description: 'AI is analyzing the website and generating manual test cases...',
+      });
+
+      const result = await analyzeUrl({
+        url,
+        generate_manual_tests: options.generateTests,
+        analysis_depth: options.analysisDepth as 'basic' | 'detailed' | 'comprehensive',
+        execute_tests: false,
+      });
+
+      toast.success('URL Analysis Complete!', {
+        description: `Generated ${result.test_suite.test_cases.length} test cases. Redirecting to URL Analysis page...`,
+      });
+
+      // Navigate to URL analysis page with the new suite
+      navigate('/url-analysis');
+    } catch (error: any) {
+      toast.error('URL Analysis Failed', {
+        description: error.message || 'Failed to analyze the URL. Please try again.',
+      });
+    }
   };
 
   const handleSelectionChange = (paths: string[]) => {
@@ -257,10 +286,12 @@ export default function Files() {
               <Archive className="w-4 h-4 inline mr-2" />
               <strong>Legacy Mode:</strong> Upload ZIP files or GitHub repositories for traditional file management
             </div>
-            <FileUploader
+            <EnhancedFileUploader
               onFileUpload={handleFileUpload}
               onUrlUpload={handleUrlUpload}
+              onUrlAnalysis={handleUrlAnalysis}
               disabled={isUploading}
+              showUrlAnalysis={true}
             />
           </div>
         )}
@@ -349,7 +380,7 @@ export default function Files() {
                 selectedPaths={selectedPaths}
                 onSelectionChange={handleSelectionChange}
                 onFileClick={setSelectedFile}
-                selectedFile={selectedFile}
+                selectedFile={selectedFile || undefined}
               />
             </div>
           )}

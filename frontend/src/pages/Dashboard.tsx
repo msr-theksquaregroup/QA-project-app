@@ -80,7 +80,8 @@ export default function Dashboard() {
 
     startRunMutation.mutate({
       paths: selectedPaths,
-      use_notebook: useNotebook,
+      agentMode: 'all',
+      // use_notebook: useNotebook, // Removed for now
     });
   };
 
